@@ -1,6 +1,6 @@
 # Architecture
 
-Today backend/main.py builds FastAPI, loads backend/config.py settings during startup and mounts backend/api.py for GET /health. Everything below is proposed.
+Today backend/main.py builds FastAPI, loads backend/config.py settings during startup and mounts backend/api.py for GET /health. M1 adds a lifespan-scoped TMS adapter in app.state.tms. The surrounding workflows and storage are proposed.
 
 ## Modular monolith
 
@@ -59,6 +59,10 @@ Response
 
 Wait for agent processing including required TMS write-back before returning replies. This adds latency. A queued write cannot be reported as completed.
 
-## Unverified TMS behaviour
+## M1 transport
 
-Verify pagination parameters, response schemas, eligible statuses, opt-out scope, idempotency lifetime, conflict handling, payment and address side effects, slot cutoffs and final delivery visibility. Gold data describes evaluation expectations only.
+See [contract observations](docs/tms_contract.md). One AsyncClient and rolling 60-second limiter serve all tasks on one event loop. A digest identifies each key budget. The limiter checks capacity and records admission without yielding, then sleeps asynchronously only when blocked. Cooldowns are shared per key. Use a single TMS execution process and one shared adapter. Separate workers, replicas or independent adapters need coordination before sharing keys. Budget state is volatile and retained per key until shutdown.
+
+Request-local Bearer headers and no outgoing cookies isolate tenants. Validate payloads, serialize once, acquire capacity on every attempt and parse typed responses. Retry transport failures, 408, 429, 500, 502, 503 and 504 with Tenacity full jitter (0.5 second exponential multiplier, 5 second cap). Retry-After accepts seconds or HTTP dates, with a conservative 60-second fallback for malformed 429 values. Three attempts by default. Timeouts apply per connection and I/O phase, excluding limiter waits.
+
+Permanent denotes rejection or invalid data. Transient denotes exhausted temporary failures. UncertainWrite means a write may have committed, including malformed success or earlier response loss. Reconcile before creating a different action. M2 must persist payloads and keys before dispatch.

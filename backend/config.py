@@ -11,6 +11,9 @@ class Settings(BaseSettings):
 
     database_url: SecretStr | None = None
     tms_base_url: HttpUrl = HttpUrl("https://d2fx6o52qv8n2b.cloudfront.net")
+    tms_connect_seconds: PositiveInt = 5
+    tms_timeout_seconds: PositiveInt = 15
+    tms_attempts: int = Field(default=3, ge=1, le=10)
     tms_api_key: SecretStr | None = None
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
