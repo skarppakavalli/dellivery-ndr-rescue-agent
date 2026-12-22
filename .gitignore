@@ -28,3 +28,6 @@ __pycache__/
 htmlcov/
 node_modules/
 dist/
+
+.pgdata/
+.pg-init-secret

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -132,7 +133,8 @@ class TMS:
         return result
 
     async def events(self, key: SecretStr, *, status: m.Status | None = "open",
-                     per_page: int = 50, awb: str | None = None) -> AsyncIterator[m.NDR]:
+                     per_page: int = 50, awb: str | None = None,
+                     page_delay: float = 0) -> AsyncIterator[m.NDR]:
         page = 1
         while True:
             result = await self.page(key, status=status, page=page, per_page=per_page, awb=awb)
@@ -143,6 +145,8 @@ class TMS:
             if not result.data or page >= result.total:
                 raise Permanent()
             page = result.next_page
+            if page_delay:
+                await asyncio.sleep(page_delay)
 
     async def shipment(self, key: SecretStr, awb: str) -> m.Shipment:
         return await self._request(key, shipment_path(awb), m.Shipment)

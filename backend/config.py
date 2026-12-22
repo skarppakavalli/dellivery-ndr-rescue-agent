@@ -9,6 +9,9 @@ class Settings(BaseSettings):
         env_file=".env", env_ignore_empty=True, hide_input_in_errors=True
     )
 
+    test_database_url: SecretStr | None = None
+    encryption_key: SecretStr | None = None
+    polling_enabled: bool = False
     database_url: SecretStr | None = None
     tms_base_url: HttpUrl = HttpUrl("https://d2fx6o52qv8n2b.cloudfront.net")
     tms_connect_seconds: PositiveInt = 5

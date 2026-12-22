@@ -29,3 +29,9 @@ Immediately suppress locally on opt-out without waiting for confirmation or TMS 
 Scope all conversation data and TMS operations to the tenant. Confirm normal transactions against the current proposal. Invalidate confirmation on edits. Allow one confirmed pending action at a time and later sequential actions. Persist immutable payload and idempotency key before submission. Retry the same operation with the same key. Count TMS-confirmed recoveries separately from verified deliveries.
 
 Keep raw names, phone numbers and addresses out of external LLMs and diagnostic logs, including free text and errors. Require dedicated privacy testing before external processing.
+
+## M1 observations applied in M2
+
+Address correction and prepaid conversion did not immediately schedule a delivery. PREPAID_PENDING does not confirm payment. Future workflows may offer a separate re-attempt only with new authorization. A TMS-confirmed operation does not prove delivery. Both pincode valid and serviceable must be true. A failed lookup is a technical failure.
+
+Keep one versioned proposal per conversation. Reject stale confirmations and accept separately authorized sequential operations. For now suppress across the tenant for the same normalized phone where available, falling back to shipment scope. Cross-brand and cross-shipment policy remains unverified. Check suppression again before future dispatch.
